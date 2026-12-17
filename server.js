@@ -3,7 +3,7 @@ const path = require('path');
 
 // Importation des contrôleurs correspondant aux 5 diagrammes de séquence de l'UA2
 const InscriptionController = require('./controllers/InscriptionController');
-const AuthController = require('./controllers/AuthController');
+const AuthController = require('./controllers/authController');
 const ProjetController = require('./controllers/ProjetController');
 const EvaluationController = require('./controllers/EvaluationController');
 const PortfolioController = require('./controllers/PortfolioController');
