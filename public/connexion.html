@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion - Showcase</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; background: #f4f6f9; }
+    form { background: white; padding: 24px; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }
+    input, button { padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <a href="index.html">← Retour à la vitrine</a>
+  <h2>Authentification (US2)</h2>
+  <form id="formConnexion">
+    <input type="email" name="email" placeholder="Courriel (ex: anis@college.ca)" required>
+    <input type="password" name="motDePasse" placeholder="Mot de passe (ex: 123456)" required>
+    <button type="submit">Se connecter</button>
+  </form>
+  <p id="msg"></p>
+
+  <script>
+    document.getElementById('formConnexion').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+      const res = await fetch('/api/connexion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      const data = await res.json();
+      if (data.succes) {
+        localStorage.setItem('userId', data.userId);
+        localStorage.setItem('role', data.role);
+        document.getElementById('msg').style.color = 'green';
+        document.getElementById('msg').textContent = `Bienvenue ${data.nomComplet} (${data.role}) !`;
+      } else {
+        document.getElementById('msg').style.color = 'red';
+        document.getElementById('msg').textContent = data.message;
+      }
+    });
+  </script>
+</body>
+</html>
