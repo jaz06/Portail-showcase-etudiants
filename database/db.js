@@ -1,10 +1,18 @@
-// Simulation de base de données en mémoire pré-remplie pour la démonstration
 const crypto = require('crypto');
 
+/**
+ * Génère une empreinte SHA-256 pour initialiser les mots de passe des comptes de démonstration.
+ * @param {string} mdp - Mot de passe en clair.
+ * @returns {string} Empreinte hexadécimale SHA-256.
+ */
 function hashInit(mdp) {
   return crypto.createHash('sha256').update(mdp).digest('hex');
 }
 
+/**
+ * Base de données en mémoire simulant la persistance des entités du diagramme de classes :
+ * utilisateurs (étudiants, professeur, employeur), portfolios, projets, évaluations et sessions.
+ */
 const db = {
   utilisateurs: [
     {
