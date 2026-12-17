@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Espace Enseignant - Évaluation (US3)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; background: #f4f6f9; }
+    .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 16px; }
+    input, textarea, button { width: 100%; padding: 8px; margin-top: 8px; box-sizing: border-box; }
+    button { background: #7c3aed; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <a href="index.html">← Retour à la vitrine</a>
+  <h2>Volet de notation — Espace Enseignant (US3)</h2>
+  <div id="listeProjets"></div>
+
+  <script>
+    // Récupère et affiche tous les projets soumis pour permettre la notation par le professeur
+    async function chargerProjets() {
+      const res = await fetch('/api/projets');
+      const projets = await res.json();
+      document.getElementById('listeProjets').innerHTML = projets.map(p => `
+        <div class="card">
+          <h3>${p.titre}</h3>
+          <p>${p.description}</p>
+          <p><a href="${p.lienGitHub}" target="_blank">Voir le code GitHub</a></p>
+          <input type="number" id="note-${p.id}" min="0" max="100" placeholder="Note sur 100">
+          <textarea id="comm-${p.id}" placeholder="Rétroaction pour l'étudiant"></textarea>
+          <button onclick="noter(${p.id})">Enregistrer l'évaluation</button>
+          <p id="res-${p.id}" style="font-weight:bold;"></p>
+        </div>
+      `).join('');
+    }
+
+    // Envoie la note et la rétroaction au contrôleur EvaluationController
+    async function noter(idProjet) {
+      const note = document.getElementById(`note-${idProjet}`).value;
+      const retroaction = document.getElementById(`comm-${idProjet}`).value;
+      const res = await fetch('/api/evaluations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idProjet, idProf: 4, note, retroaction })
+      });
+      const data = await res.json();
+      const label = document.getElementById(`res-${idProjet}`);
+      label.style.color = data.succes ? 'green' : 'red';
+      label.textContent = data.message;
+    }
+
+    chargerProjets();
+  </script>
+</body>
+</html>

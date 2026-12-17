@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Showcase - Portail des Portfolios Étudiants</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 20px auto; padding: 0 15px; background: #f4f6f9; }
+    nav { background: #1e293b; padding: 12px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; }
+    nav a { color: #fff; text-decoration: none; font-weight: bold; }
+    .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+    input, button { padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; }
+    .card { background: white; padding: 16px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .badge { background: #e2e8f0; padding: 3px 8px; border-radius: 12px; font-size: 12px; margin-right: 5px; }
+    #fiche-detaillee { background: #eff6ff; border-left: 4px solid #2563eb; padding: 16px; border-radius: 8px; margin-top: 20px; display: none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Vitrine Showcase</a>
+    <a href="inscription.html">Inscription (US2)</a>
+    <a href="login.html">Connexion (US2)</a>
+    <a href="soumission.html">Soumettre un projet (US1)</a>
+    <a href="evaluation.html">Espace Enseignant (US3)</a>
+  </nav>
+
+  <h2>Portail de gestion des projets étudiants et portfolios (Showcase)</h2>
+
+  <div class="search-box">
+    <input type="text" id="motCle" placeholder="Mot-clé">
+    <input type="text" id="filtre" placeholder="Compétence">
+    <button onclick="rechercher()">Rechercher</button>
+  </div>
+
+  <div id="resultats"></div>
+  <div id="fiche-detaillee"></div>
+
+  <script>
+    // Interroge PortfolioController pour filtrer les portfolios publiés par mot-clé et compétence
+    async function rechercher() {
+      const motCle = document.getElementById('motCle').value;
+      const filtre = document.getElementById('filtre').value;
+      const res = await fetch(`/api/portfolios?motCle=${encodeURIComponent(motCle)}&filtre=${encodeURIComponent(filtre)}`);
+      const data = await res.json();
+      const container = document.getElementById('resultats');
+      if (!data.succes) {
+        container.innerHTML = `<p><strong>${data.message}</strong></p>`;
+        return;
+      }
+      container.innerHTML = data.portfolios.map(p => `
+        <div class="card">
+          <h3>${p.titre}</h3>
+          <p>${p.biographie}</p>
+          <p>${p.competences.map(c => `<span class="badge">${c}</span>`).join('')}</p>
+          <button onclick="voirFiche(${p.id})">Voir la fiche détaillée</button>
+        </div>
+      `).join('');
+    }
+
+    // Charge la fiche complète d'un portfolio avec les projets, captures et notes obtenues
+    async function voirFiche(idPortfolio) {
+      const res = await fetch(`/api/portfolios/${idPortfolio}`);
+      const fiche = await res.json();
+      const box = document.getElementById('fiche-detaillee');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <h3>Fiche détaillée : ${fiche.portfolio.titre}</h3>
+        <p><strong>Étudiant :</strong> ${fiche.etudiant.prenom} ${fiche.etudiant.nom} (${fiche.etudiant.filiere})</p>
+        <h4>Projets soumis :</h4>
+        ${fiche.projets.map(pr => `
+          <div class="card">
+            <h4>${pr.titre}</h4>
+            <p>${pr.description}</p>
+            <p><a href="${pr.lienGitHub}" target="_blank">Dépôt GitHub</a></p>
+            <div>${pr.captures.map(c => `<img src="${c.cheminStockage}" alt="${c.nomFichier}" style="max-width:200px; margin-right:10px; border-radius:4px;">`).join('')}</div>
+            <p><strong>Évaluation :</strong> ${
+              pr.evaluations.length > 0
+                ? pr.evaluations.map(e => `${e.note}/100 — "${e.commentaire}"`).join('<br>')
+                : "En attente d'évaluation"
+            }</p>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    rechercher();
+  </script>
+</body>
+</html>
