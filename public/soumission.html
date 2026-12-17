@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Soumettre un projet - Showcase</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f4f6f9;
+            color: #1e293b;
+        }
+
+        h2 {
+            color: #1e3a8a;
+        }
+
+        form {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 12px #00000010;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, textarea, button {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        #msg {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        small {
+            color: #64748b;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <a href="index.html">
+        ← Retour à la vitrine
+    </a>
+
+    <h2>Soumission d'un projet (US1)</h2>
+
+    <!-- Formulaire de soumission du projet -->
+    <form id="formProjet"
+          enctype="multipart/form-data">
+
+        <label for="titre">
+            Titre du projet
+        </label>
+
+        <input type="text"
+               id="titre"
+               name="titre"
+               placeholder="Titre du projet"
+               required>
+
+        <label for="description">
+            Description du projet
+        </label>
+
+        <textarea id="description"
+                  name="description"
+                  rows="4"
+                  placeholder="Description du projet"
+                  required></textarea>
+
+        <label for="lienGitHub">
+            Lien GitHub
+        </label>
+
+        <input type="url"
+               id="lienGitHub"
+               name="lienGitHub"
+               placeholder="https://github.com/..."
+               required>
+
+        <label for="capturesEcran">
+            Captures d'écran
+        </label>
+
+        <input type="file"
+               id="capturesEcran"
+               name="capturesEcran"
+               accept=".png,.jpg,.jpeg"
+               multiple>
+
+        <small>
+            Maximum 5 images, 5 Mo par image.
+            Formats acceptés : PNG, JPG et JPEG.
+        </small>
+
+        <button type="submit" id="btnPublier">
+            Publier le projet
+        </button>
+
+    </form>
+
+    <!-- Affichage des messages -->
+    <div id="msg" role="status"></div>
+
+    <script>
+
+        const formulaire =
+            document.getElementById('formProjet');
+
+        const msg =
+            document.getElementById('msg');
+
+        const bouton =
+            document.getElementById('btnPublier');
+
+        // Gérer la soumission du formulaire
+        formulaire.addEventListener('submit', async (e) => {
+
+            // Empêcher le rechargement de la page
+            e.preventDefault();
+
+            msg.textContent = '';
+
+            // Récupérer les captures sélectionnées
+            const fichiers =
+                document.getElementById('capturesEcran').files;
+
+            // Vérifier le nombre de captures
+            if (fichiers.length > 5) {
+
+                msg.style.color = 'red';
+                msg.textContent =
+                    'Vous pouvez sélectionner 5 images maximum.';
+
+                return;
+            }
+
+            // Récupérer les données du formulaire
+            const formData = new FormData(formulaire);
+
+            // Récupérer l'identifiant de l'étudiant connecté
+            const idEtudiant = localStorage.getItem('userId');
+
+            if (!idEtudiant) {
+                msg.style.color = 'red';
+                msg.textContent =
+                    'Veuillez vous connecter avant de publier.';
+
+                return;
+            }
+
+            formData.append('idEtudiant', idEtudiant);
+
+            bouton.disabled = true;
+
+            try {
+
+                // Envoyer les données au serveur
+                const res = await fetch('/api/projets', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Récupérer la réponse du serveur
+                const data = await res.json();
+
+                if (res.ok && data.succes) {
+
+                    msg.style.color = 'green';
+                    msg.textContent = data.message;
+
+                    // Afficher les avertissements éventuels
+                    if (data.avertissements) {
+
+                        for (const texte of data.avertissements) {
+
+                            const avertissement =
+                                document.createElement('p');
+
+                            avertissement.style.color = '#b45309';
+                            avertissement.textContent = texte;
+
+                            msg.appendChild(avertissement);
+                        }
+                    }
+
+                    // Vider le formulaire après la publication
+                    formulaire.reset();
+
+                } else {
+
+                    msg.style.color = 'red';
+                    msg.textContent = data.message;
+                }
+
+            } catch (erreur) {
+
+                msg.style.color = 'red';
+                msg.textContent =
+                    'Erreur lors de la communication avec le serveur.';
+
+            } finally {
+
+                bouton.disabled = false;
+            }
+        });
+
+    </script>
+
+</body>
+
+</html>
