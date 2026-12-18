@@ -19,8 +19,8 @@ Application web réalisée dans le cadre du cours **Analyse et conception des sy
 
 1. Cloner le dépôt :
    ```bash
-   git clone <URL_DU_DEPOT_GITHUB>
-   cd portail-showcase-etudiants
+   git clone https://github.com/jaz06/Portail-showcase-etudiants.git
+   cd Portail-showcase-etudiants
    ```
 2. Installer les dépendances :
    ```bash
